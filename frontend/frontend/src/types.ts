@@ -1,0 +1,175 @@
+import type { Office } from './api/secretary.interface';
+
+export type Role = 'author' | 'IECC_secretary' | 'expert' | 'admin';
+
+export interface User {
+  id: number;
+  full_name?: string;
+  email: string;
+  role: Role;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+}
+
+export type FormStatus =
+  | 'draft'
+  | 'submitted'
+  | 'values_check'
+  | 'external'
+  | 'collected'
+  | 'accepted'
+  | 'under_review'
+  | 'awaiting_approvement'
+  | 'approved'
+  | 'rejected'
+  | 'archived'
+  | 'withdrawn';
+
+export type FileType = 'material' | 'research' | 'theses' | 'abstract' | 'certificate_scan';
+
+export interface Field {
+  id: number;
+  name: string;
+  code: string;
+}
+
+export interface MaterialType {
+  code: string;
+  name: string;
+}
+
+export interface Coauthor {
+  id?: number;
+  full_name: string;
+  organization: string;
+  work_position: string;
+  student?: boolean;
+}
+
+export interface FormFile {
+  id: number;
+  name: string;
+  type: FileType;
+  size: number;
+  checksum?: string;
+}
+
+export interface Form {
+  id: number;
+  author_id: number;
+  status: FormStatus;
+  title?: string | null;
+  editor?: string | null;
+  print_sheets?: string | null;
+  author_name?: string;
+  author_organization?: string;
+  contact?: string;
+  student?: boolean;
+  supervisor?: string;
+  russian_title?: string;
+  first_disclosure_date?: string | null;
+  original_id?: number;
+  changes?: string;
+  version?: number;
+  revision?: number;
+  history?: FormEvent[];
+  returns?: FormReturn[];
+  versions?: Submission[];
+  certificates?: Certificate[];
+  memo?: Memo;
+  delivery?: string;
+  office?: Office;
+  type: string | null;
+  language: string;
+  direction: string | null;
+  publication_place: string | null;
+  publication_date: string | null;
+  field_id: number | null;
+  field_name: string | null;
+  coauthors: Coauthor[];
+  files: FormFile[];
+  created_at: string;
+  updated_at: string;
+  submitted_at: string | null;
+  is_critical: boolean;
+  conclusion?: Conclusion | null;
+  conclusion_version?: number;
+  conclusion_confirmed_by?: string;
+  conclusion_confirmed_at?: string;
+}
+
+export interface FormEvent {
+  action: string;
+  created_at: string;
+  actor_id?: number;
+  comment?: string;
+}
+
+export interface Certificate {
+  id?: number;
+  version: number;
+  created_at?: string;
+  generation_ms: number;
+  valid: boolean;
+  signed_at?: string;
+  signed_by?: string;
+  scan?: Pick<FormFile, 'id' | 'name'>;
+  pdf: number;
+  docx: number;
+}
+
+export interface Memo {
+  stage: 'waiting' | 'returned' | 'po' | 'feu' | 'cispt' | 'approved';
+  reference?: string;
+  comment?: string;
+}
+
+export interface Submission {
+  version: number;
+  submitted_at: string;
+  data: FormDraft;
+  files: FormFile[];
+  certificate_version?: number;
+}
+
+export interface FormDraft {
+  type: string;
+  title: string;
+  language: string;
+  field: string;
+  publication_place: string;
+  publication_date: string;
+  first_disclosure_date: string;
+  print_sheets: string;
+  editor: string;
+  coauthors: Coauthor[];
+  student: boolean;
+  contact: string;
+  supervisor: string;
+  russian_title: string;
+  author_organization: string;
+  original_id?: number;
+  changes: string;
+}
+
+export interface FormReturn {
+  reason: string;
+  created_at: string;
+}
+
+export type WizardData = FormDraft;
+
+export interface Conclusion {
+  id: number;
+  version: number;
+  content: string;
+  status: 'draft' | 'submitted' | 'confirmed' | 'rejected';
+  approvedCopy?: { pdf: number; docx: number; registration: string; result: string; signatures: string[] };
+  confirmed_by?: string;
+  confirmed_at?: string;
+  created_at: string;
+}
