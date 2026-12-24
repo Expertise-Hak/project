@@ -36,7 +36,9 @@ jobs:
       - name: Verify the API and initialized schema
         run: |
           curl --fail --retry 10 --retry-connrefused http://127.0.0.1:8000/openapi.json -o /dev/null
-          curl --fail --json '{"full_name":"Smoke Test","email":"smoke@example.com","password":"ci-test-password"}' http://127.0.0.1:8000/register
+          curl --fail --silent --show-error --json '{"full_name":"Smoke Test","email":"smoke@example.com","password":"ci-test-password"}' http://127.0.0.1:8000/register -o /dev/null
+          token="$(curl --fail --silent --show-error --json '{"email":"smoke@example.com","password":"ci-test-password"}' http://127.0.0.1:8000/login | jq -er .access_token)"
+          curl --fail --silent --show-error -H "Authorization: Bearer ${token}" http://127.0.0.1:8000/me | jq -e '.full_name == "Smoke Test"'
           docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d auth_db -c 'SELECT id FROM author_certificates LIMIT 0;'
       - if: failure()
         run: docker compose logs --no-color
